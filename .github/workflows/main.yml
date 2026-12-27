@@ -1,0 +1,20 @@
+name: IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: |
+          unzip -o AvionProche_complet.zip -d complet
+          cd complet
+          xcodegen
+          xcodebuild -project AvionProche.xcodeproj -scheme AvionProche -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/AvionProche.app Payload/
+          zip -r "$GITHUB_WORKSPACE/AvionProche.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AvionProche-ipa
+          path: AvionProche.ipa
