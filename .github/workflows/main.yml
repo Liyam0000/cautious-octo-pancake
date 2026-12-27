@@ -7,7 +7,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: |
-          unzip -o AvionProche_complet.zip -d complet
+          z=$(ls -t *.zip 2>/dev/null | head -n 1)
+          if [ -z "$z" ]; then echo "Aucun zip dans le depot"; ls -la; exit 1; fi
+          unzip -o "$z" -d complet
           cd complet
           xcodegen
           xcodebuild -project AvionProche.xcodeproj -scheme AvionProche -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
